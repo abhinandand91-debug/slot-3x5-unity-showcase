@@ -17,6 +17,23 @@ namespace SlotGame
         [SerializeField] private Button resetDailyButton;
         [SerializeField] private Text addCoinsLabel;
 
+        //--------- Unity Methods ------
+        protected override void Awake()
+        {
+            base.Awake();
+            soundToggle.onClick.AddListener(() =>
+            {
+                GameServices.Sound.SetSoundOn(!GameServices.Sound.SoundOn);
+                Refresh();
+            });
+            musicToggle.onClick.AddListener(() =>
+            {
+                GameServices.Sound.SetMusicOn(!GameServices.Sound.MusicOn);
+                Refresh();
+            });
+        }
+
+        //--------- Unity Methods ------
         public void SetupDev(GameObject panel, Button addCoins, Text addCoinsText, Button resetDaily)
         {
             devPanel = panel;
@@ -40,21 +57,6 @@ namespace SlotGame
             musicToggle = music;
             onSprite = on;
             offSprite = off;
-        }
-
-        protected override void Awake()
-        {
-            base.Awake();
-            soundToggle.onClick.AddListener(() =>
-            {
-                GameServices.Sound.SetSoundOn(!GameServices.Sound.SoundOn);
-                Refresh();
-            });
-            musicToggle.onClick.AddListener(() =>
-            {
-                GameServices.Sound.SetMusicOn(!GameServices.Sound.MusicOn);
-                Refresh();
-            });
         }
 
         public override void Open()

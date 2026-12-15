@@ -16,35 +16,38 @@ namespace SlotGame.Tests
 
         private int Id(string name)
         {
-            return System.Array.FindIndex(config.symbols, s => s.name == name);
+            return System.Array.FindIndex(config.symbols, array => array.name == name);
         }
 
         [Test]
         public void TheMachineHasFiveReelsAndEveryPaylinePatternSpansThem()
         {
             Assert.AreEqual(5, config.reels.Length);
-            foreach (PayLine line in config.payTable) Assert.AreEqual(5, line.symbols.Length);
+            foreach (PayLine line in config.payTable)
+            {
+                Assert.AreEqual(5, line.symbols.Length);
+            }
         }
 
         [Test]
         public void ThreeOfAKindHasTwoWildPositionsAndSoThreeVariants()
         {
-            int a = Id("A");
-            var line = new PayLine(new[] { a, a, a, -1, -1 }, 5);
+            int symbolId = Id("A");
+            var line = new PayLine(new[] { symbolId, symbolId, symbolId, -1, -1 }, 5);
 
             var variants = line.BuildWildVariants(config, 5);
 
             Assert.AreEqual(3, variants.Count);
-            Assert.IsFalse(variants.Exists(v => v.symbols[0] == config.wildId), "wild must not replace the first symbol");
-            Assert.IsTrue(variants.Exists(v => v.symbols[1] == config.wildId && v.symbols[2] == config.wildId));
-            Assert.IsTrue(variants.TrueForAll(v => v.symbols[3] == -1 && v.symbols[4] == -1 && v.pay == 5));
+            Assert.IsFalse(variants.Exists(variant => variant.symbols[0] == config.wildId), "wild must not replace the first symbol");
+            Assert.IsTrue(variants.Exists(variant => variant.symbols[1] == config.wildId && variant.symbols[2] == config.wildId));
+            Assert.IsTrue(variants.TrueForAll(variant => variant.symbols[3] == -1 && variant.symbols[4] == -1 && variant.pay == 5));
         }
 
         [Test]
         public void FiveOfAKindHasFifteenWildVariants()
         {
-            int a = Id("A");
-            var line = new PayLine(new[] { a, a, a, a, a }, 50);
+            int symbolId = Id("A");
+            var line = new PayLine(new[] { symbolId, symbolId, symbolId, symbolId, symbolId }, 50);
             Assert.AreEqual(15, line.BuildWildVariants(config, 5).Count); // 2^4 - 1 subsets of positions 2..5
         }
 
@@ -69,15 +72,21 @@ namespace SlotGame.Tests
         public void ReelStripsOnlyUseExistingSymbols()
         {
             foreach (ReelStrip strip in config.reels)
+            {
                 foreach (int id in strip.order)
+                {
                     Assert.That(id, Is.InRange(0, config.symbols.Length - 1));
+                }
+            }
         }
 
         [Test]
         public void FiveScattersAreReachableWithOneScatterPerReel()
         {
             foreach (ReelStrip strip in config.reels)
+            {
                 Assert.IsTrue(System.Array.IndexOf(strip.order, config.scatterId) >= 0);
+            }
         }
 
         [Test]

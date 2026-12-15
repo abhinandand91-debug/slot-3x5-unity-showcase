@@ -113,7 +113,11 @@ namespace SlotGame.EditorTools
             Set(machine, "settings", settings);
 
             AssetDatabase.SaveAssets();
-            if (!AssetDatabase.IsValidFolder("Assets/Scenes")) AssetDatabase.CreateFolder("Assets", "Scenes");
+            if (!AssetDatabase.IsValidFolder("Assets/Scenes"))
+            {
+                AssetDatabase.CreateFolder("Assets", "Scenes");
+            }
+
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             Debug.Log("Classic 3x5 scene built: " + ScenePath);
@@ -194,28 +198,28 @@ namespace SlotGame.EditorTools
             Sprite maskSprite = LoadSprite("Assets/Art/Machine/ReelMask.png");
             var reels = new Reel[reelCount];
 
-            for (int i = 0; i < reelCount; i++)
+            for (int reelIndex = 0; reelIndex < reelCount; reelIndex++)
             {
-                float x = (i - (reelCount - 1) * 0.5f) * ReelPitch;
-                GameObject group = Child("SlotGroup (" + i + ")", slot, new Vector3(x, -0.52f, 0.31f));
+                float xPosition = (reelIndex - (reelCount - 1) * 0.5f) * ReelPitch;
+                GameObject group = Child("SlotGroup (" + reelIndex + ")", slot, new Vector3(xPosition, -0.52f, 0.31f));
                 var reel = group.AddComponent<Reel>();
 
                 // window rows, top to bottom
-                GameObject rays = Child("RaycasterGroup(" + i + ")", group.transform, Vector3.zero);
+                GameObject rays = Child("RaycasterGroup(" + reelIndex + ")", group.transform, Vector3.zero);
                 var rows = new[]
                 {
-                    Child("rc_group_" + i + "(top)", rays.transform, new Vector3(0f, 2.25f, 0f)).transform,
-                    Child("rc_group_" + i + "(middle)", rays.transform, Vector3.zero).transform,
-                    Child("rc_group_" + i + "(bot)", rays.transform, new Vector3(0f, -2.25f, 0f)).transform,
+                    Child("rc_group_" + reelIndex + "(top)", rays.transform, new Vector3(0f, 2.25f, 0f)).transform,
+                    Child("rc_group_" + reelIndex + "(middle)", rays.transform, Vector3.zero).transform,
+                    Child("rc_group_" + reelIndex + "(bot)", rays.transform, new Vector3(0f, -2.25f, 0f)).transform,
                 };
                 Set(reel, "rows", rows);
 
                 // reel plate behind the tiles, and the mask that clips the tiles to the window
-                SpriteRenderer foreground = SpriteObject("Foreground (" + i + ")", group.transform, new Vector3(0f, 0f, -0.51f), plate, OrderPlate);
-                var mask = Child("Mask (" + i + ")", foreground.transform, new Vector3(0f, 0f, 0.3f)).AddComponent<SpriteMask>();
+                SpriteRenderer foreground = SpriteObject("Foreground (" + reelIndex + ")", group.transform, new Vector3(0f, 0f, -0.51f), plate, OrderPlate);
+                var mask = Child("Mask (" + reelIndex + ")", foreground.transform, new Vector3(0f, 0f, 0.3f)).AddComponent<SpriteMask>();
                 mask.sprite = maskSprite;
 
-                reels[i] = reel;
+                reels[reelIndex] = reel;
             }
             return reels;
         }
@@ -249,28 +253,28 @@ namespace SlotGame.EditorTools
             var lines = linesGo.AddComponent<LinesController>();
             var views = new PaylineView[LineRows.Length];
 
-            for (int n = 0; n < LineRows.Length; n++)
+            for (int lineRowIndex = 0; lineRowIndex < LineRows.Length; lineRowIndex++)
             {
-                bool left = n < 10;
-                GameObject lineGo = Child("Line_" + (n + 1).ToString("00"), linesGo.transform, Vector3.zero);
+                bool left = lineRowIndex < 10;
+                GameObject lineGo = Child("Line_" + (lineRowIndex + 1).ToString("00"), linesGo.transform, Vector3.zero);
                 var view = lineGo.AddComponent<PaylineView>();
 
-                Vector3 buttonPosition = new Vector3(left ? -9.3f : 9.3f, ButtonY[n] + 0.52f, -0.5f);
-                SceneButton button = ButtonObject("Button" + (n + 1), lineGo.transform, buttonPosition,
+                Vector3 buttonPosition = new Vector3(left ? -9.3f : 9.3f, ButtonY[lineRowIndex] + 0.52f, -0.5f);
+                SceneButton button = ButtonObject("Button" + (lineRowIndex + 1), lineGo.transform, buttonPosition,
                     left ? leftNormal : rightNormal, left ? leftPressed : rightPressed,
                     left ? new Vector2(1.5f, 0.7f) : new Vector2(1.5f, 0.8f),
                     left ? new Vector2(-0.1f, 0.04f) : new Vector2(0.1f, 0f),
                     false, OrderButton, false, true);
 
-                TextMesh number = TextObject("Text (" + (n + 1) + ")", button.transform, new Vector3(0f, 0.02f, 0f), (n + 1).ToString(),
+                TextMesh number = TextObject("Text (" + (lineRowIndex + 1) + ")", button.transform, new Vector3(0f, 0.02f, 0f), (lineRowIndex + 1).ToString(),
                     hudFont, hudMaterial, 0.09f, TextAnchor.MiddleCenter, TextAlignment.Center, Color.white, OrderLabel);
 
                 // the amount that appears on a winning line
                 TextMesh winText = TextObject("WinText", lineGo.transform, new Vector3(0f, 0f, -0.5f), "",
                     hudFont, hudMaterial, 0.2f, TextAnchor.MiddleCenter, TextAlignment.Center, Color.white, OrderLabel);
 
-                view.Setup(n + 1, LineRows[n], button, winText);
-                views[n] = view;
+                view.Setup(lineRowIndex + 1, LineRows[lineRowIndex], button, winText);
+                views[lineRowIndex] = view;
             }
 
             lines.Setup(views, LoadSprite("Assets/Art/Lines/Line.png"), LoadSprite("Assets/Art/Lines/Line-Circle.png"));
@@ -322,11 +326,11 @@ namespace SlotGame.EditorTools
             GameObject coins = Child("Coins", jackpot.transform, Vector3.zero);
             Vector3[] fountainPositions = { new Vector3(-7.36f, -3.48f, 0f), new Vector3(8.01f, -3.48f, 0f), new Vector3(0.03f, -3.48f, 0f) };
             fountains = new CoinFountain[fountainPositions.Length];
-            for (int i = 0; i < fountains.Length; i++)
+            for (int fountainIndex = 0; fountainIndex < fountains.Length; fountainIndex++)
             {
-                GameObject f = Child("CoinsFountainScene" + (i == 0 ? "" : " (" + i + ")"), coins.transform, fountainPositions[i]);
-                fountains[i] = f.AddComponent<CoinFountain>();
-                fountains[i].Setup(coinPrefabs);
+                GameObject targetObject = Child("CoinsFountainScene" + (fountainIndex == 0 ? "" : " (" + fountainIndex + ")"), coins.transform, fountainPositions[fountainIndex]);
+                fountains[fountainIndex] = targetObject.AddComponent<CoinFountain>();
+                fountains[fountainIndex].Setup(coinPrefabs);
             }
         }
 
@@ -336,12 +340,12 @@ namespace SlotGame.EditorTools
             SpriteRenderer side = SpriteObject(name, parent, sideLocalPosition, LoadSprite(spritePath), OrderPanel);
 
             var bulbs = new List<SpriteRenderer>();
-            for (int i = 0; i < bulbWorld.Length; i++)
+            for (int bulbWorldIndex = 0; bulbWorldIndex < bulbWorld.Length; bulbWorldIndex++)
             {
-                Vector3 local = ToMachineLocal(bulbWorld[i]) - sideLocalPosition;
-                SpriteRenderer b = SpriteObject("Lamp (" + i + ")", side.transform, local, bulbSprite, OrderLamp);
-                b.gameObject.SetActive(false);
-                bulbs.Add(b);
+                Vector3 local = ToMachineLocal(bulbWorld[bulbWorldIndex]) - sideLocalPosition;
+                SpriteRenderer spriteRenderer = SpriteObject("Lamp (" + bulbWorldIndex + ")", side.transform, local, bulbSprite, OrderLamp);
+                spriteRenderer.gameObject.SetActive(false);
+                bulbs.Add(spriteRenderer);
             }
 
             var lamps = side.gameObject.AddComponent<Lamps>();

@@ -12,7 +12,11 @@ namespace SlotGame.EditorTools
 
         private static Canvas WindowCanvas(Camera cam)
         {
-            if (windowCanvas != null) return windowCanvas;
+            if (windowCanvas != null)
+            {
+                return windowCanvas;
+            }
+
             var go = new GameObject("CanvasWindows", typeof(RectTransform));
             windowCanvas = go.AddComponent<Canvas>();
             windowCanvas.renderMode = RenderMode.ScreenSpaceCamera;
@@ -66,26 +70,35 @@ namespace SlotGame.EditorTools
             // group the pay table by symbol, keeping the order of first appearance
             var symbols = new System.Collections.Generic.List<int>();
             foreach (PayLine line in config.payTable)
-                if (!symbols.Contains(line.symbols[0])) symbols.Add(line.symbols[0]);
+            {
+                if (!symbols.Contains(line.symbols[0]))
+                {
+                    symbols.Add(line.symbols[0]);
+                }
+            }
 
             const int columns = 2, rowsPerColumn = 6;
             const float rowHeight = 125f, columnWidth = 1000f;
-            for (int s = 0; s < symbols.Count; s++)
+            for (int symbolIndex = 0; symbolIndex < symbols.Count; symbolIndex++)
             {
-                int column = s / rowsPerColumn, row = s % rowsPerColumn;
-                float x = -1010f + column * (columnWidth + 20f);
-                float y = 260f - row * rowHeight;
+                int column = symbolIndex / rowsPerColumn, row = symbolIndex % rowsPerColumn;
+                float xPosition = -1010f + column * (columnWidth + 20f);
+                float yPosition = 260f - row * rowHeight;
 
-                UIImage(UICentered("Symbol", plate, new Vector2(x + 90f, y), new Vector2(150f, 110f)), config.symbols[symbols[s]].sprite);
+                UIImage(UICentered("Symbol", plate, new Vector2(xPosition + 90f, yPosition), new Vector2(150f, 110f)), config.symbols[symbols[symbolIndex]].sprite);
 
                 foreach (PayLine line in config.payTable)
                 {
-                    if (line.symbols[0] != symbols[s]) continue;
+                    if (line.symbols[0] != symbols[symbolIndex])
+                    {
+                        continue;
+                    }
+
                     int kind = KindCount(line);
                     string value = line.freeSpins > 0 ? line.freeSpins + " FREE SPINS" : line.pay.ToString();
-                    float labelX = line.freeSpins > 0 ? x + 480f : x + 280f + (kind - 3) * 210f;
+                    float labelX = line.freeSpins > 0 ? xPosition + 480f : xPosition + 280f + (kind - 3) * 210f;
                     string text = line.freeSpins > 0 ? "5 = " + value : kind + " = " + value;
-                    var label = BitmapText(UICentered("Pay", plate, new Vector2(labelX, y), new Vector2(line.freeSpins > 0 ? 520f : 200f, 80f)),
+                    var label = BitmapText(UICentered("Pay", plate, new Vector2(labelX, yPosition), new Vector2(line.freeSpins > 0 ? 520f : 200f, 80f)),
                                            line.freeSpins > 0 ? text : value, LettersFont, 46, Color.white);
                     label.alignment = TextAnchor.MiddleCenter;
                 }
@@ -94,10 +107,12 @@ namespace SlotGame.EditorTools
             // column headers over the 3 / 4 / 5 of a kind values
             for (int column = 0; column < columns; column++)
             {
-                float x = -1010f + column * (columnWidth + 20f);
+                float xPosition = -1010f + column * (columnWidth + 20f);
                 for (int kind = 3; kind <= 5; kind++)
-                    BitmapText(UICentered("Header", plate, new Vector2(x + 280f + (kind - 3) * 210f, 335f), new Vector2(200f, 60f)),
-                               "x" + kind, LettersFont, 40, new Color(1f, 0.8f, 0.3f));
+                {
+                    BitmapText(UICentered("Header", plate, new Vector2(xPosition + 280f + (kind - 3) * 210f, 335f), new Vector2(200f, 60f)),
+                                                   "x" + kind, LettersFont, 40, new Color(1f, 0.8f, 0.3f));
+                }
             }
 
             BitmapText(UICentered("Rules", plate, new Vector2(0f, -470f), new Vector2(2100f, 60f)),
@@ -114,7 +129,13 @@ namespace SlotGame.EditorTools
         {
             int count = 0;
             foreach (int id in line.symbols)
-                if (id >= 0) count++;
+            {
+                if (id >= 0)
+                {
+                    count++;
+                }
+            }
+
             return count;
         }
         #endregion pay table
@@ -162,11 +183,11 @@ namespace SlotGame.EditorTools
             return button;
         }
 
-        private static Button ToggleRow(RectTransform plate, string label, float y, Sprite sprite)
+        private static Button ToggleRow(RectTransform plate, string label, float yPosition, Sprite sprite)
         {
-            var text = BitmapText(UICentered(label + "Label", plate, new Vector2(-190f, y), new Vector2(300f, 100f)), label, LettersFont, 64, Color.white);
+            var text = BitmapText(UICentered(label + "Label", plate, new Vector2(-190f, yPosition), new Vector2(300f, 100f)), label, LettersFont, 64, Color.white);
             text.alignment = TextAnchor.MiddleLeft;
-            RectTransform rect = UICentered(label + "Toggle", plate, new Vector2(210f, y), new Vector2(228f, 134f));
+            RectTransform rect = UICentered(label + "Toggle", plate, new Vector2(210f, yPosition), new Vector2(228f, 134f));
             Image image = UIImage(rect, sprite, true);
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
@@ -174,7 +195,7 @@ namespace SlotGame.EditorTools
             return button;
         }
         #endregion settings
-    
+
         #region daily reward
         private static DailyRewardPopup BuildDailyRewardWindow(Camera cam, SlotConfig config)
         {
@@ -191,14 +212,14 @@ namespace SlotGame.EditorTools
             Sprite coin = LoadSprite(ArtPopups + "Coin-BigWin.png");
             const float step = 290f;
 
-            for (int i = 0; i < days; i++)
+            for (int dayIndex = 0; dayIndex < days; dayIndex++)
             {
-                float x = (i - (days - 1) * 0.5f) * step - 40f;
-                RectTransform cell = UICentered("Day " + (i + 1), plate, new Vector2(x, 30f), new Vector2(260f, 380f));
-                plates[i] = UIImage(cell, null); // no sprite = a solid colour block that the popup tints
-                dayTexts[i] = BitmapText(UICentered("DayText", cell, new Vector2(0f, 145f), new Vector2(240f, 70f)), "DAY " + (i + 1), LettersFont, 44, Color.white);
+                float xPosition = (dayIndex - (days - 1) * 0.5f) * step - 40f;
+                RectTransform cell = UICentered("Day " + (dayIndex + 1), plate, new Vector2(xPosition, 30f), new Vector2(260f, 380f));
+                plates[dayIndex] = UIImage(cell, null); // no sprite = a solid colour block that the popup tints
+                dayTexts[dayIndex] = BitmapText(UICentered("DayText", cell, new Vector2(0f, 145f), new Vector2(240f, 70f)), "DAY " + (dayIndex + 1), LettersFont, 44, Color.white);
                 UIImage(UICentered("Coin", cell, new Vector2(0f, 25f), new Vector2(130f, 130f)), coin);
-                amountTexts[i] = BitmapText(UICentered("Amount", cell, new Vector2(0f, -115f), new Vector2(250f, 80f)), "0", "TradesmithRound_SEFont_5 (90)", 56, Color.white);
+                amountTexts[dayIndex] = BitmapText(UICentered("Amount", cell, new Vector2(0f, -115f), new Vector2(250f, 80f)), "0", "TradesmithRound_SEFont_5 (90)", 56, Color.white);
             }
 
             RectTransform collectRect = UICentered("ButtonCollect", plate, new Vector2(-40f, -395f), new Vector2(520f, 170f));

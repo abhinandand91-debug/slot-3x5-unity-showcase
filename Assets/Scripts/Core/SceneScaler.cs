@@ -16,12 +16,7 @@ namespace SlotGame
         private int width;
         private int height;
 
-        public void Setup(float designRatio, float blend)
-        {
-            baseRatio = designRatio;
-            heightWidth = blend;
-        }
-
+        //--------- Unity Methods ------
         private void Start()
         {
             Apply();
@@ -29,14 +24,28 @@ namespace SlotGame
 
         private void Update()
         {
-            if (width != Screen.width || height != Screen.height) Apply();
+            if (width != Screen.width || height != Screen.height)
+            {
+                Apply();
+            }
+        }
+
+        //--------- Unity Methods ------
+        public void Setup(float designRatio, float blend)
+        {
+            baseRatio = designRatio;
+            heightWidth = blend;
         }
 
         private void Apply()
         {
             width = Screen.width;
             height = Screen.height;
-            if (height == 0) return;
+            if (height == 0)
+            {
+                return;
+            }
+
             ApplyRatio(width / (float)height);
         }
 

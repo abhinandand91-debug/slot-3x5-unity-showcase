@@ -10,19 +10,25 @@ namespace SlotGame
 
         private Coroutine routine;
 
-        public void Setup(TextMesh text)
-        {
-            label = text;
-        }
-
+        //--------- Unity Methods ------
         private void Awake()
         {
             label.gameObject.SetActive(false);
         }
 
+        //--------- Unity Methods ------
+        public void Setup(TextMesh text)
+        {
+            label = text;
+        }
+
         public void Show(string message, float seconds)
         {
-            if (routine != null) StopCoroutine(routine);
+            if (routine != null)
+            {
+                StopCoroutine(routine);
+            }
+
             routine = StartCoroutine(ShowRoutine(message, seconds));
         }
 

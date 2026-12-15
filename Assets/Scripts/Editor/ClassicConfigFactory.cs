@@ -10,7 +10,7 @@ namespace SlotGame.EditorTools
         public const string ConfigPath = "Assets/Data/ClassicSlotConfig.asset";
 
         // symbol ids, in the order of the SlotConfig.symbols list
-        public const int A = 0, J = 1, K = 2, Q = 3, Ten = 4, Seven = 5, Bar1 = 6, Bar2 = 7, Bar3 = 8,
+        public const int Ace = 0, Jack = 1, King = 2, Queen = 3, Ten = 4, Seven = 5, Bar1 = 6, Bar2 = 7, Bar3 = 8,
                          Bell = 9, FreeSpin = 10, Scatter = 11, Wild = 12, Jackpot = 13;
 
         public static SlotConfig CreateOrUpdate()
@@ -50,19 +50,19 @@ namespace SlotGame.EditorTools
             config.tilesPerReel = 30;
             config.reels = new[]
             {
-                Reel(0.1f, A, FreeSpin, J, Wild, K, Q, Ten, Bar1, Seven, Bar2, Bar3, Bell, Scatter, Ten, Jackpot, Bell),
-                Reel(0.2f, A, Jackpot, J, K, Q, FreeSpin, Ten, Bar1, Seven, Bar3, Bell, Bar2, Scatter, Ten, Wild, Seven, Bar3),
-                Reel(0.3f, A, J, Jackpot, K, Bar3, Q, Ten, Bar1, Seven, Bar2, Bell, Scatter, Wild, Bell, FreeSpin, Ten),
-                Reel(0.3f, A, J, K, Q, Ten, Seven, Bar1, Bar2, Bar3, Bell, FreeSpin, Scatter, Jackpot, Wild, Jackpot, Seven, Bell, Ten, Wild),
-                Reel(0.4f, A, J, K, Q, Ten, Seven, Wild, Bar1, Bar2, Bar3, Bell, FreeSpin, Scatter, Wild, Jackpot, Seven, Jackpot, Bell, Wild, Bell),
+                Reel(0.1f, Ace, FreeSpin, Jack, Wild, King, Queen, Ten, Bar1, Seven, Bar2, Bar3, Bell, Scatter, Ten, Jackpot, Bell),
+                Reel(0.2f, Ace, Jackpot, Jack, King, Queen, FreeSpin, Ten, Bar1, Seven, Bar3, Bell, Bar2, Scatter, Ten, Wild, Seven, Bar3),
+                Reel(0.3f, Ace, Jack, Jackpot, King, Bar3, Queen, Ten, Bar1, Seven, Bar2, Bell, Scatter, Wild, Bell, FreeSpin, Ten),
+                Reel(0.3f, Ace, Jack, King, Queen, Ten, Seven, Bar1, Bar2, Bar3, Bell, FreeSpin, Scatter, Jackpot, Wild, Jackpot, Seven, Bell, Ten, Wild),
+                Reel(0.4f, Ace, Jack, King, Queen, Ten, Seven, Wild, Bar1, Bar2, Bar3, Bell, FreeSpin, Scatter, Wild, Jackpot, Seven, Jackpot, Bell, Wild, Bell),
             };
 
             // three, four or five of a kind from the left; the free spin and wild lines need all five
             config.payTable = new List<PayLine>();
-            AddKinds(config, A, 5, 25, 50);
-            AddKinds(config, J, 10, 35, 75);
-            AddKinds(config, K, 15, 50, 80);
-            AddKinds(config, Q, 25, 50, 120);
+            AddKinds(config, Ace, 5, 25, 50);
+            AddKinds(config, Jack, 10, 35, 75);
+            AddKinds(config, King, 15, 50, 80);
+            AddKinds(config, Queen, 25, 50, 120);
             AddKinds(config, Ten, 25, 50, 130);
             AddKinds(config, Seven, 35, 60, 140);
             AddKinds(config, Bar1, 35, 65, 145);
@@ -77,9 +77,12 @@ namespace SlotGame.EditorTools
                 new ScatterPay { scattersCount = 5, levelProgress = 100f },
             };
 
-            config.inRotTime = 0.15f; config.inRotAngle = 7f;
-            config.outRotTime = 0.15f; config.outRotAngle = 7f;
-            config.mainRotateTime = 3f; config.mainRotateTimeRandomize = 10;
+            config.inRotTime = 0.15f;
+            config.inRotAngle = 7f;
+            config.outRotTime = 0.15f;
+            config.outRotAngle = 7f;
+            config.mainRotateTime = 3f;
+            config.mainRotateTimeRandomize = 10;
 
             config.startCoins = 500;
             config.maxLineBet = 20;
@@ -122,7 +125,11 @@ namespace SlotGame.EditorTools
         private static PayLine Line(int symbol, int count, int pay, int freeSpins = 0)
         {
             var symbols = new int[5];
-            for (int i = 0; i < symbols.Length; i++) symbols[i] = i < count ? symbol : -1;
+            for (int symbolIndex = 0; symbolIndex < symbols.Length; symbolIndex++)
+            {
+                symbols[symbolIndex] = symbolIndex < count ? symbol : -1;
+            }
+
             return new PayLine(symbols, pay, freeSpins);
         }
 
@@ -135,7 +142,11 @@ namespace SlotGame.EditorTools
 
         private static void EnsureFolder(string path)
         {
-            if (AssetDatabase.IsValidFolder(path)) return;
+            if (AssetDatabase.IsValidFolder(path))
+            {
+                return;
+            }
+
             string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
             AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path));
         }
